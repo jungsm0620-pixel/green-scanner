@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenScanner - ESG 그린워싱 신호등 대시보드</title>
+    <style>
+        /* 글로벌 스타일 초기화 및 클린 UI 테마 정의 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #F8F9FA;
+            color: #1E293B;
+            line-height: 1.6;
+            padding-bottom: 100px;
+        }
+
+        /* 고정 상단 네비게이션 바 */
+        .navbar {
+            background-color: #FFFFFF;
+            border-bottom: 1px solid #E2E8F0;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .navbar .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: #10B981;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .navbar .logo-dot {
+            width: 14px;
+            height: 14px;
+            background-color: #10B981;
+            border-radius: 50%;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-tabs li {
+            position: relative;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #64748B;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tab-btn:hover {
+            background-color: #F1F5F9;
+            color: #1E293B;
+        }
+
+        .tab-btn.active {
+            background-color: #E6F4EA;
+            color: #10B981;
+        }
+
+        /* Service 드롭다운 서브메뉴 스타일 */
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            padding: 6px;
+            list-style: none;
+            min-width: 140px;
+            opacity: 0;
+            visibility: hidden;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, visibility 0.3s ease;
+            margin-top: 8px;
+        }
+
+        .nav-tabs li:hover .dropdown-menu,
+        .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .dropdown-item {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .dropdown-item:hover {
+            background-color: #F1F5F9;
+            color: #1E293B;
+        }
+
+        .dropdown-item.active {
+            background-color: #E6F4EA;
+            color: #10B981;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 검색 UI 디자인 스펙 */
+        .hero-banner {
+            text-align: center;
+            padding: 60px 0 40px 0;
+            background: linear-gradient(180deg, #E6F4EA 0%, #F8F9FA 100%);
+            border-radius: 0 0 24px 24px;
+            margin-bottom: 30px;
+        }
+
+        .hero-banner .motto {
+            font-size: 14px;
+            font-weight: 800;
+            color: #10B981;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .hero-banner h1 {
+            font-size: 36px;
+            font-weight: 800;
+            color: #0F172A;
+            margin-bottom: 16px;
+        }
+
+        .hero-banner h1 span { color: #10B981; }
+        .hero-banner p { color: #475569; font-size: 16px; max-width: 850px; margin: 0 auto; line-height: 1.5; }
+
+        .search-wrap {
+            max-width: 650px;
+            margin: 30px auto 0 auto;
+            position: relative;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 18px 28px;
+            padding-right: 110px;
+            font-size: 15px;
+            border: 2px solid #CBD5E1;
+            border-radius: 50px;
+            outline: none;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+            transition: all 0.2s;
+        }
+
+        .search-box:focus { border-color: #10B981; box-shadow: 0 4px 20px rgba(16,185,129,0.15); }
+
+        .search-action-btn {
+            position: absolute;
+            right: 8px; top: 8px; bottom: 8px;
+            background-color: #10B981;
+            color: white; border: none;
+            padding: 0 24px; border-radius: 50px;
+            font-weight: 700; cursor: pointer;
+            transition: background 0.2s;
+        }
+        .search-action-btn:hover { background-color: #059669; }
+
+        /* 신호등 클릭형 필터 컨테이너 */
+        .traffic-light-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .traffic-card {
+            background: white;
+            border: 2px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .traffic-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+        }
+
+        .traffic-card.active {
+            background-color: #FFFFFF;
+        }
+        
+        .traffic-card.active.green { border-color: #10B981; background-color: #F0FDF4; }
+        .traffic-card.active.yellow { border-color: #F59E0B; background-color: #FFFBEB; }
+        .traffic-card.active.red { border-color: #EF4444; background-color: #FEF2F2; }
+
+        .traffic-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* 상세 카드용 기존 신호등 아이콘 */
+        .traffic-icon {
+            width: 22px;
+            height: 52px;
+            background-color: #E2E8F0;
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+        }
+
+        .light-dot {
+            width: 13px;
+            height: 13px;
+            background-color: #CBD5E1;
+            border-radius: 50%;
+            transition: background-color 0.2s, box-shadow 0.2s;
+        }
+
+        .traffic-icon.g-active .light-dot.g-on { background-color: #22C55E; box-shadow: 0 0 6px #22C55E; }
+        .traffic-icon.y-active .light-dot.y-on { background-color: #F59E0B; box-shadow: 0 0 6px #F59E0B; }
+        .traffic-icon.r-active .light-dot.r-on { background-color: #EF4444; box-shadow: 0 0 6px #EF4444; }
+
+        .traffic-card .traffic-icon { width: 28px; height: 64px; padding: 5px 0; }
+        .traffic-card .light-dot { width: 16px; height: 16px; }
+
+        /* [NEW] 간소화된 미니 인라인 뱃지 신호등 (리스트/테이블 전용) */
+        .badge-signal {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .badge-signal.green { background-color: #F0FDF4; color: #15803D; border: 1px solid #BBF7D0; }
+        .badge-signal.yellow { background-color: #FEFCE8; color: #A16207; border: 1px solid #FEF08A; }
+        .badge-signal.red { background-color: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
+
+        .traffic-info-text .light-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0F172A;
+        }
+        .traffic-info-text .light-desc {
+            font-size: 12px;
+            color: #94A3B8;
+            margin-top: 2px;
+        }
+
+        .traffic-count {
+            font-size: 32px;
+            font-weight: 800;
+        }
+        .traffic-card.green .traffic-count { color: #10B981; }
+        .traffic-card.yellow .traffic-count { color: #F59E0B; }
+        .traffic-card.red .traffic-count { color: #EF4444; }
+
+        /* 툴바 컨트롤 레이아웃 */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 16px 24px;
+            border-radius: 14px;
+            border: 1px solid #E2E8F0;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .select-layout {
+            padding: 10px 14px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: white;
+            color: #334155;
+            outline: none;
+        }
+
+        .view-switcher {
+            display: flex;
+            background-color: #F1F5F9;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+        }
+
+        .switch-btn {
+            background: none; border: none;
+            padding: 8px 16px; font-size: 13px;
+            font-weight: 700; color: #64748B;
+            cursor: pointer; border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .switch-btn.active {
+            background-color: white;
+            color: #10B981;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* 요약형 전용 체크박스 제어판 */
+        .checkbox-panel {
+            background: white;
+            border: 1px solid #E2E8F0;
+            padding: 16px 24px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .checkbox-panel.active { display: block; }
+        .checkbox-title { font-size: 13px; font-weight: 700; color: #64748B; margin-bottom: 10px; }
+        .checkbox-grid { display: flex; flex-wrap: wrap; gap: 15px; }
+        .checkbox-label { font-size: 13px; font-weight: 600; color: #475569; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+        /* [아이콘형 뷰] 격자 레이아웃 구조 */
+        .view-icon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .view-icon-grid .card-frame {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .view-icon-grid .card-frame:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.05);
+        }
+
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .comp-id { font-size: 13px; font-weight: 800; color: #10B981; margin-bottom: 6px;}
+        .title-container { display: flex; align-items: center; gap: 12px; }
+        
+        .company-logo-img {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid #E2E8F0;
+            background-color: #FFFFFF;
+            padding: 3px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        
+        .title-name { font-size: 19px; font-weight: 800; color: #0F172A; }
+        .title-ind { font-size: 13px; color: #94A3B8; margin-top: 4px; padding-left: 2px; }
+
+        .card-mid-spec {
+            margin: 18px 0; padding: 12px 0; border-top: 1px dashed #E2E8F0; border-bottom: 1px dashed #E2E8F0; display: flex; flex-direction: column; gap: 6px;
+        }
+        .spec-row { display: flex; justify-content: space-between; font-size: 13px; }
+        .spec-label { color: #64748B; }
+        .spec-value { font-weight: 700; color: #1E293B; border-radius: 4px;}
+
+        .card-bottom-rel { margin-top: 6px; }
+        .rel-header { font-size: 12px; font-weight: 700; color: #94A3B8; margin-bottom: 8px; display: flex; align-items: center; gap: 4px; }
+        .rel-box { display: flex; gap: 6px; flex-wrap: wrap; }
+        
+        .rel-item { 
+            font-size: 12px; 
+            background-color: #F1F5F9; 
+            padding: 4px 10px; 
+            border-radius: 6px; 
+            font-weight: 600; 
+            color: #475569; 
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        .rel-item.clickable { cursor: pointer; }
+        .rel-item.clickable:hover { 
+            background-color: #FFFFFF; 
+            border-color: #10B981; 
+            color: #10B981;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(16,185,129,0.1);
+        }
+
+        /* [목록형 뷰] 가로 확장 스트립 레이아웃 구조 */
+        .view-list-container { display: flex; flex-direction: column; gap: 12px; }
+        .view-list-container .card-frame {
+            background: white; border: 1px solid #E2E8F0; border-radius: 12px; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+        }
+        .view-list-container .card-mid-spec { border: none; margin: 0; padding: 0; flex-direction: row; gap: 30px; }
+        .view-list-container .spec-row { flex-direction: column; text-align: left; }
+        .view-list-container .spec-label { font-size: 11px; margin-bottom: 1px; }
+
+        /* [요약형 뷰] 원형 테이블 프레임워크 */
+        .summary-table-wrap { 
+            background: white; 
+            border: 1px solid #E2E8F0; 
+            border-radius: 12px; 
+            overflow-x: auto;
+            width: 100%;
+        }
+        .summary-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            text-align: left; 
+            table-layout: auto;
+        }
+        .summary-table th { 
+            background-color: #F1F5F9; 
+            padding: 14px 16px; 
+            font-size: 13px; 
+            font-weight: 700; 
+            color: #475569; 
+            border-bottom: 1px solid #E2E8F0; 
+            white-space: nowrap;
+        }
+        .summary-table td { 
+            padding: 14px 16px; 
+            font-size: 13px; 
+            border-bottom: 1px solid #F1F5F9; 
+            vertical-align: middle;
+        }
+        .summary-table tr { cursor: pointer; }
+        .summary-table tr:hover { background-color: #F8FAFC; }
+
+        /* 랭킹 전용 명예의 전당 레이아웃 패키지 */
+        .rank-podium-wrap { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+        .rank-row-card {
+            background: white; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: all 0.2s;
+        }
+        .rank-row-card:hover { transform: translateX(4px); border-color: #10B981; }
+        .medal-zone { display: flex; align-items: center; gap: 15px; min-width: 120px; }
+        .medal-badge {
+            width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: white;
+        }
+        .medal-1 { background: linear-gradient(135deg, #FBBF24, #D97706); box-shadow: 0 2px 6px rgba(217,119,6,0.3); }
+        .medal-2 { background: linear-gradient(135deg, #CBD5E1, #64748B); box-shadow: 0 2px 6px rgba(100,116,139,0.3); }
+        .medal-3 { background: linear-gradient(135deg, #FDBA74, #C2410C); box-shadow: 0 2px 6px rgba(194,65,12,0.3); }
+        .medal-default { background: #E2E8F0; color: #475569; }
+        .rank-num-text { font-size: 14px; font-weight: 700; color: #475569; }
+
+        /* About 메인 인포메이션 컴포넌트 */
+        .about-box { background: white; border: 1px solid #E2E8F0; border-radius: 16px; padding: 45px; margin-top: 10px; }
+        .about-motto { font-size: 26px; font-weight: 800; color: #10B981; border-left: 5px solid #10B981; padding-left: 20px; margin-bottom: 24px; line-height: 1.4; }
+        .about-section-head { font-size: 18px; font-weight: 700; color: #0F172A; margin: 24px 0 10px 0; }
+        .about-p { color: #475569; font-size: 15px; margin-bottom: 14px; }
+        .about-sub-list { list-style: none; padding-left: 5px; margin-bottom: 14px; }
+        .about-sub-list li { color: #475569; font-size: 14px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+        .about-sub-list li::before { content: '•'; color: #10B981; font-weight: bold; }
+        
+        /* 가상 가이드 맵 모듈 */
+        .visual-guide-map {
+            background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 24px; margin-top: 15px;
+        }
+        .guide-block { border-left: 2px dashed #CBD5E1; padding-left: 15px; margin-bottom: 15px; }
+        .guide-block:last-child { margin-bottom: 0; }
+        .guide-label { font-size: 13px; font-weight: 700; color: #10B981; margin-bottom: 2px; }
+        .guide-desc { font-size: 13px; color: #64748B; }
+
+        /* 제보 관리 데이터 컴포넌트 패널 */
+        .report-wrapper { background: white; border: 1px solid #E2E8F0; border-radius: 16px; padding: 35px; margin-top: 10px; }
+        .form-grid-layout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+        .input-element { width: 100%; padding: 12px 14px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px; outline: none; }
+        .input-element:focus { border-color: #10B981; }
+        
+        .toggle-identity-wrap { display: flex; align-items: center; gap: 15px; background: #F8FAFC; padding: 10px 15px; border-radius: 8px; border: 1px solid #E2E8F0; }
+        .toggle-radio-lbl { font-size: 13px; font-weight: 600; color: #475569; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+
+        .btn-submit-report { background-color: #10B981; color: white; border: none; padding: 12px 24px; font-weight: 700; border-radius: 8px; cursor: pointer; }
+        .btn-submit-report:hover { background-color: #059669; }
+
+        .report-divider {
+            margin: 40px 0 30px 0;
+            border: 0;
+            border-top: 2px solid #E2E8F0;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .report-table th, .report-table td {
+            padding: 12px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid #E2E8F0;
+            text-align: left;
+        }
+
+        .report-table th { background-color: #F8FAFC; color: #475569; }
+
+        .check-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        .check-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+        .check-badge.done { background-color: #DCFCE7; color: #166534; }
+        .check-badge.done::before { background-color: #22C55E; }
+        .check-badge.wait { background-color: #FEF3C7; color: #92400E; }
+        .check-badge.wait::before { background-color: #F59E0B; }
+        .check-badge.unconfirmed { background-color: #FEE2E2; color: #991B1B; }
+        .check-badge.unconfirmed::before { background-color: #EF4444; }
+
+        .notice-board { background: white; border: 1px solid #E2E8F0; border-radius: 16px; padding: 35px; margin-top: 10px; }
+        .notice-node { border-bottom: 1px solid #F1F5F9; padding: 16px 0; }
+        .notice-node:last-child { border-bottom: none; }
+        .notice-top-line { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+        .notice-title-box { display: flex; align-items: center; gap: 10px; }
+        
+        .pin-badge { background-color: #EF4444; color: white; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+        .notice-subject { font-size: 15px; font-weight: 700; color: #1E293B; }
+        .notice-date-stamp { font-size: 13px; color: #94A3B8; }
+        
+        .notice-full-body { display: none; background: #F8FAFC; padding: 16px; border-radius: 8px; margin-top: 12px; border: 1px solid #E2E8F0; font-size: 13px; color: #475569; }
+        .notice-full-body.open { display: block; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.4); display: none; justify-content: center; align-items: center; z-index: 2000; backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content-panel { 
+            background: white; 
+            width: 95%; 
+            max-width: 850px; 
+            max-height: 90vh;
+            border-radius: 16px; 
+            padding: 30px; 
+            position: relative; 
+            overflow-y: auto;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-back-btn {
+            background: none;
+            border: none;
+            color: #64748B;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 20px;
+        }
+        .modal-back-btn:hover { color: #1E293B; }
+
+        .modal-header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .modal-brand-title {
+            font-size: 36px;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.2;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .modal-brand-meta {
+            font-size: 14px;
+            color: #64748B;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        .modal-brand-title .company-logo-img {
+            width: 48px;
+            height: 48px;
+            border-width: 2px;
+            padding: 4px;
+        }
+
+        .modal-score-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+        .score-card-node {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 16px;
+            position: relative;
+        }
+        .score-card-node .score-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748B;
+            margin-bottom: 12px;
+        }
+        .score-card-node .score-value-wrap {
+            font-size: 26px;
+            font-weight: 800;
+            color: #0F172A;
+        }
+        .score-card-node .score-max {
+            font-size: 13px;
+            color: #94A3B8;
+            font-weight: 500;
+        }
+        
+        .score-card-node .bottom-indicator-bar {
+            position: absolute;
+            bottom: 0; left: 16px; right: 16px;
+            height: 4px;
+            background-color: #E2E8F0;
+            border-radius: 2px 2px 0 0;
+            overflow: hidden;
+        }
+        .score-card-node .bottom-indicator-bar .fill-line {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .score-card-node.overall .fill-line { background-color: #10B981; }
+        .score-card-node.env .fill-line { background-color: #22C55E; } 
+        .score-card-node.soc .fill-line { background-color: #3B82F6; } 
+        .score-card-node.gov .fill-line { background-color: #F59E0B; } 
+
+        .modal-sub-tabs {
+            display: flex;
+            gap: 24px;
+            border-bottom: 2px solid #F1F5F9;
+            margin-bottom: 25px;
+            list-style: none;
+        }
+        .modal-sub-tabs li {
+            padding-bottom: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #94A3B8;
+            cursor: pointer;
+            position: relative;
+        }
+        .modal-sub-tabs li.active {
+            color: #10B981;
+        }
+        .modal-sub-tabs li.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; left: 0; right: 0;
+            height: 2px;
+            background-color: #10B981;
+        }
+
+        .modal-tab-content { display: none; }
+        .modal-tab-content.active { display: block; }
+
+        .detail-banner {
+            position: relative;
+            border-radius: 12px;
+            padding: 30px;
+            color: white;
+            margin-bottom: 20px;
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+            background-color: #1E293B;
+        }
+        .detail-banner::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.2));
+            z-index: 1;
+        }
+        .detail-banner-content {
+            position: relative;
+            z-index: 2;
+        }
+        .detail-banner-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .detail-banner-q {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .detail-banner-desc {
+            font-size: 13px;
+            color: #E2E8F0;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+        .detail-banner-insight {
+            font-size: 14px;
+            font-weight: 600;
+            color: #A7F3D0;
+        }
+
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-bottom: 15px;
+        }
+        .detail-table tr {
+            border-bottom: 1px solid #F1F5F9;
+        }
+        .detail-table td {
+            padding: 16px;
+            font-size: 14px;
+        }
+        .detail-table .dt-label {
+            color: #64748B;
+            font-weight: 500;
+            width: 30%;
+        }
+        .detail-table .dt-value {
+            color: #0F172A;
+            font-weight: 800;
+            text-align: right;
+            font-size: 15px;
+        }
+
+        .modal-data-blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .data-block-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .data-block-card .block-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .data-block-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-block-table td {
+            padding: 10px 0;
+            font-size: 13px;
+            border-bottom: 1px solid #F8FAFC;
+        }
+        .data-block-table tr:last-child td { border-bottom: none; }
+        .data-block-table .lbl-col { color: #64748B; font-weight: 500; text-align: left; }
+        .data-block-table .val-col { color: #0F172A; font-weight: 700; text-align: right; }
+
+        .ai-summary-box {
+            background-color: #FFFFFF;
+            border: 1px solid #E6F4EA;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .ai-summary-box .ai-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #10B981;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .ai-summary-ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .ai-summary-ul li {
+            font-size: 13px;
+            color: #475569;
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 14px;
+            font-weight: 500;
+        }
+        .ai-summary-ul li::before {
+            content: '•';
+            position: absolute;
+            left: 2px;
+            color: #10B981;
+            font-weight: bold;
+        }
+        .ai-summary-ul li:last-child { margin-bottom: 0; }
+
+        @media (max-width: 768px) {
+            .traffic-light-container { grid-template-columns: 1fr; gap: 12px; }
+            .form-grid-layout { grid-template-columns: 1fr; }
+            .view-list-container .card-frame { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .view-list-container .card-mid-spec { flex-direction: column; gap: 4px; }
+            .modal-score-grid { grid-template-columns: repeat(2, 1fr); }
+            .modal-data-blocks-grid { grid-template-columns: 1fr; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 고정 상단 헤더 탭 메뉴 바 -->
+    <nav class="navbar">
+        <div class="logo" onclick="changeGlobalTab('search', 'search')">
+            <span class="logo-dot"></span>GreenScanner
+        </div>
+        <ul class="nav-tabs">
+            <li><button id="btn-tab-about" class="tab-btn" onclick="changeGlobalTab('about', 'about')">About</button></li>
+            <li>
+                <button id="btn-tab-service" class="tab-btn active" onclick="toggleServiceDropdown(event)">Service ▾</button>
+                <ul class="dropdown-menu" id="serviceDropdown">
+                    <li><button id="btn-sub-search" class="dropdown-item active" onclick="changeGlobalTab('search', 'search')">검색</button></li>
+                    <li><button id="btn-sub-ranking" class="dropdown-item" onclick="changeGlobalTab('ranking', 'service')">랭킹</button></li>
+                    <li><button id="btn-sub-report" class="dropdown-item" onclick="changeGlobalTab('report', 'service')">기업 제보</button></li>
+                </ul>
+            </li>
+            <li><button id="btn-tab-notice" class="tab-btn" onclick="changeGlobalTab('notice', 'notice')">Notice</button></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+
+        <!-- [탭 1] About 그린스캐너 소개글 파트 -->
+        <div id="view-tab-about" class="tab-content">
+            <div class="about-box">
+                <div class="about-motto">
+                    투명한 정량 분석으로 그린워싱 장벽을 허물고,<br>가짜 친환경 속에 감춰진 진짜 데이터를 스캔합니다.
+                </div>
+                
+                <div class="about-section-head">프로젝트 제작 의의</div>
+                <p class="about-p">
+                    본 웹사이트는 기업의 그린워싱(Greenwashing) 실태를 탐색하고, 소비자들에게 객관적이고 투명한 환경·사회·지배구조(ESG) 정보를 전달하기 위해 기획되었습니다. 정보의 불균형을 해소하여 소비자의 현명한 선택을 돕고, 더 나아가 기업들의 진정성 있는 지속가능경영(ESG) 활동을 장려하는 건강한 시장 생태계를 조성하는 데 그 목적이 있습니다.
+                </p>
+
+                <div class="about-section-head">프로젝트 관리 및 개발진 정보</div>
+                <p class="about-p"><strong>프로젝트 팀장 이메일:</strong> <a href="mailto:mkpark2016@gmail.com" style="color: #10B981; text-decoration: none;">mkpark2016@gmail.com</a></p>
+                <p class="about-p"><strong>개발자:</strong> 박민기, 이상헌, 문지영, 김하늘, 박하늘, 최연희, 정수민, 우민영</p>
+
+                <div class="about-section-head">출처 및 참고자료</div>
+                <ul class="about-sub-list">
+                    <li>한국ESG기준원 (KCGS)</li>
+                    <li>KRX ESG포털</li>
+                    <li>본문 표기 주요 기업 공식 홈페이지 및 지속가능경영보고서</li>
+                    <li>greenwashing_prediction_result.csv 예측 모델 도출 데이터</li>
+                </ul>
+
+                <div class="about-section-head">그린스캐너 대시보드 인터페이스 사용방법 매뉴얼</div>
+                <div class="visual-guide-map">
+                    <div class="guide-block">
+                        <div class="guide-label">[1] 상단 도구 제어 연동 바 영역</div>
+                        <div class="guide-desc">산업군 드롭다운 및 신호등 형태의 클릭형 필터 카드를 조절하여 타겟팅된 법인군만 신속 필터링할 수 있습니다.</div>
+                    </div>
+                    <div class="guide-block">
+                        <div class="guide-label">[2] 3대 시각 디스플레이 전환 스위치</div>
+                        <div class="guide-desc">카드(정사각형 바인딩), 리스트(가로 나열식), 필터(체크박스 맞춤 컬럼 표 포맷) 중 원하는 UI 포맷을 직접 선택할 수 있습니다.</div>
+                    </div>
+                    <div class="guide-block">
+                        <div class="guide-label">[3] 상세 모달 뷰 인터랙션</div>
+                        <div class="guide-desc">출력된 기업 정보 노드를 마우스로 클릭하면 매출액 대비 파생 가중 비율 분석과 3대 핵심 그래프가 매핑되어 팝업 표출됩니다.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- [탭 2] Service 기업 검색 대시보드 탭 -->
+        <div id="view-tab-search" class="tab-content active">
+            <header class="hero-banner">
+                <div class="motto">Greenwashing Risk Indicator</div>
+                <h1>기업별 ESG <span>그린워싱 위험도</span> 신호등</h1>
+                <p>조회하고 싶은 기업명을 영문 혹은 국문으로 입력하세요. 내장 데이터 모델 연산을 통해 위험도를 실시간 스캔합니다.</p>
+                <div class="search-wrap">
+                    <input type="text" id="engineSearchInput" class="search-box" placeholder="검색할 기업명을 입력하세요 (예: 삼성전자, Naver, 한국전력)" oninput="runSearchPipeline()">
+                    <button class="search-action-btn" onclick="runSearchPipeline()">검색</button>
+                </div>
+            </header>
+
+            <!-- 대형 클릭형 필터 신호등 컴포넌트 -->
+            <div class="traffic-light-container">
+                <div id="traffic-card-green" class="traffic-card green" onclick="setTrafficLightFilter('정상')">
+                    <div class="traffic-left">
+                        <div class="traffic-icon g-active">
+                            <div class="light-dot g-on"></div>
+                            <div class="light-dot"></div>
+                            <div class="light-dot"></div>
+                        </div>
+                        <div class="traffic-info-text">
+                            <div class="light-title">정상 기업 (GREEN)</div>
+                            <div class="light-desc">클릭 시 정상 기업만 정렬 및 필터링</div>
+                        </div>
+                    </div>
+                    <div id="count-green" class="traffic-count">0</div>
+                </div>
+                
+                <div id="traffic-card-yellow" class="traffic-card yellow" onclick="setTrafficLightFilter('주의')">
+                    <div class="traffic-left">
+                        <div class="traffic-icon y-active">
+                            <div class="light-dot"></div>
+                            <div class="light-dot y-on"></div>
+                            <div class="light-dot"></div>
+                        </div>
+                        <div class="traffic-info-text">
+                            <div class="light-title">주의 기업 (YELLOW)</div>
+                            <div class="light-desc">클릭 시 주의 기업만 정렬 및 필터링</div>
+                        </div>
+                    </div>
+                    <div id="count-yellow" class="traffic-count">0</div>
+                </div>
+
+                <div id="traffic-card-red" class="traffic-card red" onclick="setTrafficLightFilter('위험')">
+                    <div class="traffic-left">
+                        <div class="traffic-icon r-active">
+                            <div class="light-dot"></div>
+                            <div class="light-dot"></div>
+                            <div class="light-dot r-on"></div>
+                        </div>
+                        <div class="traffic-info-text">
+                            <div class="light-title">위험 기업 (RED)</div>
+                            <div class="light-desc">클릭 시 위장 비상 기업 정렬 및 필터링</div>
+                        </div>
+                    </div>
+                    <div id="count-red" class="traffic-count">0</div>
+                </div>
+            </div>
+
+            <!-- 컨트롤러 필터 바 -->
+            <div class="toolbar">
+                <div class="filter-group">
+                    <select id="indFilterOpt" class="select-layout" onchange="runSearchPipeline()">
+                        <option value="all">모든 산업군</option>
+                        <option value="retail">유통 (Retail)</option>
+                        <option value="technology">기술/IT (Technology)</option>
+                        <option value="transportation">물류/운송 (Transportation)</option>
+                        <option value="consumer goods">소비재 (Consumer Goods)</option>
+                        <option value="energy">에너지 (Energy)</option>
+                    </select>
+
+                    <select id="sortFilterOpt" class="select-layout" onchange="runSearchPipeline()">
+                        <option value="abc">기업 가나다순 (기본값)</option>
+                        <option value="esgHigh">ESG 최종 평가 점수 높은순</option>
+                        <option value="revHigh">매출액 높은순</option>
+                        <option value="capHigh">시가총액 높은순</option>
+                        <option value="carbLow">탄소 배출량 낮은순</option>
+                        <option value="waterLow">취수량 낮은순</option>
+                        <option value="energyLow">에너지 소비량 낮은순</option>
+                    </select>
+                </div>
+
+                <div class="view-switcher">
+                    <button id="btn-pattern-grid" class="switch-btn active" onclick="toggleUIPatternMode('grid')">🔲 카드</button>
+                    <button id="btn-pattern-list" class="switch-btn" onclick="toggleUIPatternMode('list')">☷ 리스트</button>
+                    <button id="btn-pattern-summary" class="switch-btn" onclick="toggleUIPatternMode('summary')">⚙️ 필터</button>
+                </div>
+            </div>
+
+            <!-- 요약형(필터 뷰) 다이내믹 커스텀 체크박스 제어판 -->
+            <div id="summaryConfigPanel" class="checkbox-panel">
+                <div class="checkbox-title">출력 타겟 컬럼 선택 (체크 해제 시 해당 열 숨김)</div>
+                <div class="checkbox-grid">
+                    <label class="checkbox-label"><input type="checkbox" id="chk-ind" checked onchange="refreshSummaryTablePipeline()"> 산업군</label>
+                    <label class="checkbox-label"><input type="checkbox" id="chk-rev" checked onchange="refreshSummaryTablePipeline()"> 매출액</label>
+                    <label class="checkbox-label"><input type="checkbox" id="chk-cap" checked onchange="refreshSummaryTablePipeline()"> 시가총액</label>
+                    <label class="checkbox-label"><input type="checkbox" id="chk-carb" checked onchange="refreshSummaryTablePipeline()"> 탄소배출량</label>
+                    <label class="checkbox-label"><input type="checkbox" id="chk-water" checked onchange="refreshSummaryTablePipeline()"> 취수량</label>
+                    <label class="checkbox-label"><input type="checkbox" id="chk-energy" checked onchange="refreshSummaryTablePipeline()"> 에너지사용량</label>
+                    <label class="checkbox-label"><input type="checkbox" id="chk-esg" checked onchange="refreshSummaryTablePipeline()"> ESG 종합점수</label>
+                    <label class="checkbox-label"><input type="checkbox" id="chk-e" checked onchange="refreshSummaryTablePipeline()"> E 지표</label>
+                    <label class="checkbox-label"><input type="checkbox" id="chk-s" checked onchange="refreshSummaryTablePipeline()"> S 지표</label>
+                    <label class="checkbox-label"><input type="checkbox" id="chk-g" checked onchange="refreshSummaryTablePipeline()"> G 지표</label>
+                </div>
+            </div>
+
+            <div id="searchViewRenderPort"></div>
+        </div>
+
+        <!-- [탭 3] Service 기업 랭킹 -->
+        <div id="view-tab-ranking" class="tab-content">
+            <div style="padding: 40px 0 20px 0; text-align: center;">
+                <h2 style="font-size: 26px; font-weight: 800; color: #0F172A;">ESG 평가 종합 우수 기업 TOP 10</h2>
+                <p style="color: #64748B; font-size: 14px; margin-top: 6px;">그린스캐너 통합 스코어링 테이블 산출 결과 최상위 스펙을 기록한 우수 법인 명단입니다.</p>
+            </div>
+            <div id="rankPodiumContainer" class="rank-podium-wrap"></div>
+        </div>
+
+        <!-- [탭 4] Service 그린워싱 의심 기업 제보 탭 -->
+        <div id="view-tab-report" class="tab-content">
+            <div class="report-wrapper">
+                <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px; color: #0F172A;">그린워싱 의심 기업 제보</h2>
+                <p style="color: #64748B; font-size: 13px; margin-bottom: 20px;">기업의 과장 홍보 요인이나 불일치하는 기후 데이터 정황을 목격하셨다면 아래 전용 입력 포맷을 통하여 실시간 접수 신청을 진행해 주세요.</p>
+                
+                <div class="form-grid-layout">
+                    <input type="text" id="in-comp" class="input-element" placeholder="의심 명칭 (기업명)">
+                    <input type="text" id="in-ind" class="input-element" placeholder="소속 산업 도메인">
+                    <div class="toggle-identity-wrap">
+                        <span style="font-size: 12px; font-weight: 700; color: #64748B;">작성자 속성:</span>
+                        <label class="toggle-radio-lbl"><input type="radio" name="anonRadio" value="익명" checked onchange="handleIdentToggle(true)"> 익명</label>
+                        <label class="toggle-radio-lbl"><input type="radio" name="anonRadio" value="닉네임" onchange="handleIdentToggle(false)"> 닉네임 기재</label>
+                    </div>
+                </div>
+                
+                <div class="form-grid-layout" style="grid-template-columns: 2fr 1fr 1fr; margin-bottom: 12px;">
+                    <input type="text" id="in-reason" class="input-element" placeholder="구체적인 제보 의심 사유 골자 명시">
+                    <input type="text" id="in-link" class="input-element" placeholder="증거 관련 참조 URL 링크 고리">
+                    <input type="text" id="in-file" class="input-element" placeholder="첨부 수집 증빙 파일명 명시">
+                </div>
+
+                <div id="nicknameInputContainer" style="margin-bottom: 15px; display: none;">
+                    <input type="text" id="in-nickname" class="input-element" style="max-width: 300px;" placeholder="사용할 유저 닉네임 입력">
+                </div>
+
+                <button class="btn-submit-report" onclick="addNewReportRecord()">제보 접수하기</button>
+
+                <hr class="report-divider">
+
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>일련번호</th>
+                            <th>제보 대상 명칭</th>
+                            <th>산업군 분류</th>
+                            <th>의심 세부 사유</th>
+                            <th>제보자</th>
+                            <th>증빙 데이터 현황</th>
+                            <th>검증 상황</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportContainerPort"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- [탭 5] Notice 공지사항 파트 -->
+        <div id="view-tab-notice" class="tab-content">
+            <div class="notice-board">
+                <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 20px; border-bottom: 2px solid #F1F5F9; padding-bottom: 10px;">공지 및 알림 사항</h2>
+                <div id="noticeContainerPort"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 새로운 기업 상세 보기 모달 팝업 레이아웃 -->
+    <div id="dataCenterModal" class="modal-overlay" onclick="closeModalWindow()">
+        <div class="modal-content-panel" onclick="event.stopPropagation()">
+            
+            <!-- 상단 목록으로 돌아가기 버튼 형태 -->
+            <button class="modal-back-btn" onclick="closeModalWindow()">← 목록으로</button>
+            
+            <!-- 회사 헤더 핵심 타이틀 파트 -->
+            <div class="modal-header-container">
+                <div class="title-container modal-brand-title">
+                    <img id="lbl-modal-logo" src="" class="company-logo-img" alt="모달 로고" onerror="this.src='https://ui-avatars.com/api/?name=Company&background=E6F4EA&color=10B981&rounded=true&bold=true'">
+                    <div>
+                        <div id="lbl-modal-name" class="title-name" style="font-size:28px;">LF</div>
+                        <div id="lbl-modal-ind" class="modal-brand-meta" style="margin-top:2px;">유통 · 데이터 기준 2025년</div>
+                    </div>
+                </div>
+                <!-- 우측 상단 수직 신호등 연동 모듈 -->
+                <div id="lbl-modal-status-box"></div>
+            </div>
+            
+            <!-- 4단 스코어링 그리드 대시보드 박스 -->
+            <div class="modal-score-grid">
+                <div class="score-card-node overall">
+                    <div class="score-label">ESG Overall</div>
+                    <div class="score-value-wrap"><span id="lbl-score-overall">60.0</span> <span class="score-max">/100</span></div>
+                    <div class="bottom-indicator-bar"><div id="bar-score-overall" class="fill-line"></div></div>
+                </div>
+                <div class="score-card-node env">
+                    <div class="score-label">Environment</div>
+                    <div class="score-value-wrap"><span id="lbl-score-e">60.0</span> <span class="score-max">/100</span></div>
+                    <div class="bottom-indicator-bar"><div id="bar-score-e" class="fill-line"></div></div>
+                </div>
+                <div class="score-card-node soc">
+                    <div class="score-label">Social</div>
+                    <div class="score-value-wrap"><span id="lbl-score-s">60.0</span> <span class="score-max">/100</span></div>
+                    <div class="bottom-indicator-bar"><div id="bar-score-s" class="fill-line"></div></div>
+                </div>
+                <div class="score-card-node gov">
+                    <div class="score-label">Governance</div>
+                    <div class="score-value-wrap"><span id="lbl-score-g">60.0</span> <span class="score-max">/100</span></div>
+                    <div class="bottom-indicator-bar"><div id="bar-score-g" class="fill-line"></div></div>
+                </div>
+            </div>
+
+            <!-- 내부 가상 서브 내비게이션 탭 라인 -->
+            <ul class="modal-sub-tabs">
+                <li id="tab-modal-all" class="active" onclick="switchModalTab('all')">전체</li>
+                <li id="tab-modal-env" onclick="switchModalTab('env')">E 환경</li>
+                <li id="tab-modal-soc" onclick="switchModalTab('soc')">S 사회</li>
+                <li id="tab-modal-gov" onclick="switchModalTab('gov')">G 지배구조</li>
+                <li id="tab-modal-ai" onclick="switchModalTab('ai')">AI 분석 결과</li>
+            </ul>
+
+            <!-- 1. [전체 탭] 뷰 -->
+            <div id="content-modal-all" class="modal-tab-content active">
+                <div class="modal-data-blocks-grid">
+                    <div class="data-block-card">
+                        <div class="block-title">☁️ 환경 (Environment)</div>
+                        <table class="data-block-table">
+                            <tr>
+                                <td class="lbl-col">탄소배출량</td>
+                                <td id="cell-val-carbon" class="val-col">138,193 tCO₂e</td>
+                            </tr>
+                            <tr>
+                                <td class="lbl-col">물 사용량</td>
+                                <td id="cell-val-water" class="val-col">225,088</td>
+                            </tr>
+                            <tr>
+                                <td class="lbl-col">에너지 사용량</td>
+                                <td id="cell-val-energy" class="val-col">2,834</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="data-block-card">
+                        <div class="block-title">👤 사회 (Social)</div>
+                        <table class="data-block-table">
+                            <tr>
+                                <td class="lbl-col">사회 점수</td>
+                                <td id="cell-val-social-score" class="val-col">60/100</td>
+                            </tr>
+                            <tr>
+                                <td class="lbl-col">산업재해율</td>
+                                <td id="cell-val-social-acc" class="val-col">0.27 %</td>
+                            </tr>
+                            <tr>
+                                <td class="lbl-col">기부금</td>
+                                <td id="cell-val-social-don" class="val-col">5.6 억원</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="data-block-card">
+                        <div class="block-title">⚙️ 지배구조 (Governance)</div>
+                        <table class="data-block-table">
+                            <tr>
+                                <td class="lbl-col">지배구조 점수</td>
+                                <td id="cell-val-gov-score" class="val-col">60/100</td>
+                            </tr>
+                            <tr>
+                                <td class="lbl-col">노사협의회</td>
+                                <td id="cell-val-gov-labor" class="val-col">O</td>
+                            </tr>
+                            <tr>
+                                <td class="lbl-col">지속가능보고서</td>
+                                <td id="cell-val-gov-report" class="val-col">4년 연속</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="ai-summary-box">
+                    <div class="ai-title">✓ AI 분석 결과 요약</div>
+                    <ul class="ai-summary-ul">
+                        <li id="ai-bullet-status">분석 결과: 정상으로 분류되었습니다.</li>
+                        <li id="ai-bullet-score">ESG 종합 점수는 60.0점이며, 세부 지표를 함께 확인하세요.</li>
+                        <li id="ai-bullet-efficiency">환경 집약도(매출 대비): 탄소 7.34, 에너지 0.15</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 2. [E 환경 탭] 뷰 -->
+            <div id="content-modal-env" class="modal-tab-content">
+                <div class="detail-banner" style="background-image: url('https://images.unsplash.com/photo-1448375240586-882707db888b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80');">
+                    <div class="detail-banner-content">
+                        <div class="detail-banner-title">☘️ 환경 (Environment)</div>
+                        <div class="detail-banner-q">이 지표는 무엇인가요?</div>
+                        <div class="detail-banner-desc">탄소배출·물·에너지 사용량은 기업 활동이 환경에 미치는 직접적인 영향을 보여줍니다.<br>감축 목표와 매출 대비 사용량을 함께 보는 것이 중요합니다.</div>
+                        <div class="detail-banner-insight" id="env-insight-text">LF의 탄소배출량은 138,193 tCO₂e입니다. 매출 대비 수치와 동종 업계 평균을 비교해 해석하세요.</div>
+                    </div>
+                </div>
+                <table class="detail-table">
+                    <tr>
+                        <td class="dt-label">탄소배출량</td>
+                        <td class="dt-value" id="detail-env-carbon">138,193 tCO₂e</td>
+                    </tr>
+                    <tr>
+                        <td class="dt-label">물 사용량</td>
+                        <td class="dt-value" id="detail-env-water">225,088</td>
+                    </tr>
+                    <tr>
+                        <td class="dt-label">에너지 사용량</td>
+                        <td class="dt-value" id="detail-env-energy">2,834</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- 3. [S 사회 탭] 뷰 -->
+            <div id="content-modal-soc" class="modal-tab-content">
+                <div class="detail-banner" style="background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80');">
+                    <div class="detail-banner-content">
+                        <div class="detail-banner-title">👥 사회 (Social)</div>
+                        <div class="detail-banner-q">이 지표는 무엇인가요?</div>
+                        <div class="detail-banner-desc">임직원 근무 환경, 공급망 관리, 소비자 보호 등 기업의 사회적 책임을 나타냅니다.<br>지역 사회와의 상생 및 인권 보호 등 지속가능한 성장의 토대가 됩니다.</div>
+                        <div class="detail-banner-insight" id="soc-insight-text">LF의 사회 부문 점수는 60점입니다.</div>
+                    </div>
+                </div>
+                <table class="detail-table">
+                    <tr>
+                        <td class="dt-label">사회 점수</td>
+                        <td class="dt-value" id="detail-soc-score">60 / 100</td>
+                    </tr>
+                    <tr>
+                        <td class="dt-label">산업재해율</td>
+                        <td class="dt-value" id="detail-soc-acc">0.27 %</td>
+                    </tr>
+                    <tr>
+                        <td class="dt-label">중대재해 건수</td>
+                        <td class="dt-value" id="detail-soc-major">0 건</td>
+                    </tr>
+                    <tr>
+                        <td class="dt-label">장애인 고용률</td>
+                        <td class="dt-value" id="detail-soc-dis">1.76 %</td>
+                    </tr>
+                    <tr>
+                        <td class="dt-label">기부금</td>
+                        <td class="dt-value" id="detail-soc-don">5.6 억원</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- 4. [G 지배구조 탭] 뷰 -->
+            <div id="content-modal-gov" class="modal-tab-content">
+                <div class="detail-banner" style="background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80');">
+                    <div class="detail-banner-content">
+                        <div class="detail-banner-title">⚖️ 지배구조 (Governance)</div>
+                        <div class="detail-banner-q">이 지표는 무엇인가요?</div>
+                        <div class="detail-banner-desc">이사회 구성, 주주 권리 보호, 윤리 경영 등 기업 의사결정 체계의 투명성을 보여줍니다.<br>지배구조가 투명할수록 기업 가치 훼손 리스크가 낮아집니다.</div>
+                        <div class="detail-banner-insight" id="gov-insight-text">LF의 지배구조 점수는 60점입니다.</div>
+                    </div>
+                </div>
+                <table class="detail-table">
+                    <tr>
+                        <td class="dt-label">지배구조 점수</td>
+                        <td class="dt-value" id="detail-gov-score">60 / 100</td>
+                    </tr>
+                    <tr>
+                        <td class="dt-label">노사협의회 운영</td>
+                        <td class="dt-value" id="detail-gov-labor">O</td>
+                    </tr>
+                    <tr>
+                        <td class="dt-label">내부고발제도</td>
+                        <td class="dt-value" id="detail-gov-whistle">O</td>
+                    </tr>
+                    <tr>
+                        <td class="dt-label">지속가능보고서 발간</td>
+                        <td class="dt-value" id="detail-gov-report">4 년 연속</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- 5. [AI 분석 결과 탭] 뷰 -->
+            <div id="content-modal-ai" class="modal-tab-content">
+                <div class="detail-banner" style="background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80');">
+                    <div class="detail-banner-content">
+                        <div class="detail-banner-title">🤖 AI 분석 결과</div>
+                        <div class="detail-banner-q">종합 평가 결과</div>
+                        <div class="detail-banner-desc">수집된 환경, 사회, 지배구조 데이터와 재무 지표를 모델이 종합 분석한 결과입니다.<br>그린워싱 징후와 산업군 내 상대적 성과를 평가합니다.</div>
+                        <div class="detail-banner-insight" id="ai-insight-text">AI 분석 결과: 정상으로 분류되었습니다.</div>
+                    </div>
+                </div>
+                <div class="ai-summary-box" style="margin-top: 0; border: none; padding: 0;">
+                    <ul class="ai-summary-ul" style="background: #F8FAFC; padding: 20px 20px 20px 34px; border-radius: 12px; border: 1px solid #E2E8F0;">
+                        <li id="detail-ai-status" style="font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 12px;">분석 결과: 정상으로 분류되었습니다.</li>
+                        <li id="detail-ai-score" style="font-size: 14px;">ESG 종합 점수는 60.0점이며, 세부 지표를 함께 확인하세요.</li>
+                        <li id="detail-ai-eff" style="font-size: 14px;">환경 집약도(매출 대비): 탄소 7.34, 에너지 0.15</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 자바스크립트 소스 구조 파트 -->
+    <script>
+        const mainGlobalDatabase = [
+            {"id": 1, "CompanyName": "spcsamlip", "koName": "SPC삼립", "Industry": "retail", "Revenue": 33705, "MarketCap": 4478, "ESG_Overall": 56.66, "ESG_Environmental": 60.0, "ESG_Social": 70.0, "ESG_Governance": 40.0, "CarbonEmissions": 94950, "WaterUsage": 682360, "EnergyConsumption": 1941, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=spc.co.kr&sz=128", "AccidentRate": "1.27", "MajorAccident": "0", "DisabilityRate": "지표없음", "Donation": "지표없음", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "3"},
+            {"id": 2, "CompanyName": "LF", "koName": "LF", "Industry": "retail", "Revenue": 18824, "MarketCap": 5333, "ESG_Overall": 60.0, "ESG_Environmental": 60.0, "ESG_Social": 60.0, "ESG_Governance": 60.0, "CarbonEmissions": 138193, "WaterUsage": 225088, "EnergyConsumption": 2834, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=lfcorp.com&sz=128", "AccidentRate": "0.27", "MajorAccident": "0", "DisabilityRate": "1.76", "Donation": "5.6", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "4"},
+            {"id": 3, "CompanyName": "F&F", "koName": "에프앤에프", "Industry": "retail", "Revenue": 19430, "MarketCap": 26240, "ESG_Overall": 73.33, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 4521, "WaterUsage": 1280, "EnergyConsumption": 94, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=fnf.co.kr&sz=128", "AccidentRate": "0.0", "MajorAccident": "0", "DisabilityRate": "0.47", "Donation": "3.40", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "6"},
+            {"id": 4, "CompanyName": "BGF retail", "koName": "BGF리테일", "Industry": "retail", "Revenue": 90612, "MarketCap": 18113, "ESG_Overall": 76.66, "ESG_Environmental": 80.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 8380, "WaterUsage": 6648, "EnergyConsumption": 322, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=bgf.co.kr&sz=128", "AccidentRate": "0.38", "MajorAccident": "0", "DisabilityRate": "3.19", "Donation": "29.9", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "9"},
+            {"id": 5, "CompanyName": "emart", "koName": "이마트", "Industry": "retail", "Revenue": 289704, "MarketCap": 22435, "ESG_Overall": 76.66, "ESG_Environmental": 80.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 551659, "WaterUsage": 4438431, "EnergyConsumption": 11493, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=emart.com&sz=128", "AccidentRate": "0.31", "MajorAccident": "0", "DisabilityRate": "3.1", "Donation": "79.38", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "5"},
+            {"id": 6, "CompanyName": "harim", "koName": "하림", "Industry": "retail", "Revenue": 14400, "MarketCap": 3202, "ESG_Overall": 73.33, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 103224, "WaterUsage": 3222648, "EnergyConsumption": 2509, "Prediction": "위험", "LogoURL": "https://www.google.com/s2/favicons?domain=harim.com&sz=128", "AccidentRate": "0.27", "MajorAccident": "0", "DisabilityRate": "1.92", "Donation": "0", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "3"},
+            {"id": 7, "CompanyName": "Samsung Electronics", "koName": "삼성전자", "Industry": "technology", "Revenue": 3336059, "MarketCap": 7097645, "ESG_Overall": 66.66, "ESG_Environmental": 60.0, "ESG_Social": 80.0, "ESG_Governance": 60.0, "CarbonEmissions": 18265108, "WaterUsage": 198000000, "EnergyConsumption": 337942, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=samsung.com&sz=128", "AccidentRate": "0.018", "MajorAccident": "0", "DisabilityRate": "2.1", "Donation": "306", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "19"},
+            {"id": 8, "CompanyName": "Samsung SDS", "koName": "삼성SDS", "Industry": "technology", "Revenue": 139299, "MarketCap": 132702, "ESG_Overall": 73.33, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 177733, "WaterUsage": 788964, "EnergyConsumption": 3731, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=samsungsds.com&sz=128", "AccidentRate": "0", "MajorAccident": "0", "DisabilityRate": "3.57", "Donation": "32", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "7"},
+            {"id": 9, "CompanyName": "LG Electronics", "koName": "LG전자", "Industry": "technology", "Revenue": 892025, "MarketCap": 124456, "ESG_Overall": 70.0, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 60.0, "CarbonEmissions": 842000, "WaterUsage": 7164000, "EnergyConsumption": 6711, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=lge.co.kr&sz=128", "AccidentRate": "0.27", "MajorAccident": "0", "DisabilityRate": "2.9", "Donation": "324", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "20"},
+            {"id": 10, "CompanyName": "SK Hynix", "koName": "SK하이닉스", "Industry": "technology", "Revenue": 971467, "MarketCap": 4739295, "ESG_Overall": 70.0, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 60.0, "CarbonEmissions": 4994862, "WaterUsage": 117000000, "EnergyConsumption": 98103, "Prediction": "위험", "LogoURL": "https://www.google.com/s2/favicons?domain=skhynix.com&sz=128", "AccidentRate": "0.03", "MajorAccident": "0", "DisabilityRate": "2.5", "Donation": "624", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "19"},
+            {"id": 11, "CompanyName": "Naver", "koName": "네이버", "Industry": "technology", "Revenue": 120350, "MarketCap": 380367, "ESG_Overall": 73.33, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 634850, "WaterUsage": 392446, "EnergyConsumption": 356945, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=naver.com&sz=128", "AccidentRate": "0.0", "MajorAccident": "0", "DisabilityRate": "2.1", "Donation": "3936", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "6"},
+            {"id": 12, "CompanyName": "Kakao", "koName": "카카오", "Industry": "technology", "Revenue": 80991, "MarketCap": 265896, "ESG_Overall": 73.33, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 120314, "WaterUsage": 317386, "EnergyConsumption": 2518, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=kakaocorp.com&sz=128", "AccidentRate": "0.04", "MajorAccident": "0", "DisabilityRate": "3.6", "Donation": "1000", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "6"},
+            {"id": 13, "CompanyName": "Hyundai Mobis", "koName": "현대모비스", "Industry": "transportation", "Revenue": 611181, "MarketCap": 338432, "ESG_Overall": 63.33, "ESG_Environmental": 60.0, "ESG_Social": 80.0, "ESG_Governance": 50.0, "CarbonEmissions": 3537526, "WaterUsage": 1751347, "EnergyConsumption": 9075, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=mobis.co.kr&sz=128", "AccidentRate": "0.0", "MajorAccident": "0", "DisabilityRate": "1.2", "Donation": "6.6", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "17"},
+            {"id": 14, "CompanyName": "Hyundai Motor Company", "koName": "현대자동차", "Industry": "transportation", "Revenue": 1862545, "MarketCap": 607106, "ESG_Overall": 66.66, "ESG_Environmental": 80.0, "ESG_Social": 60.0, "ESG_Governance": 60.0, "CarbonEmissions": 2275751, "WaterUsage": 20603304, "EnergyConsumption": 1564345, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=hyundai.com&sz=128", "AccidentRate": "0.54", "MajorAccident": "0", "DisabilityRate": "1.56", "Donation": "1550", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "19"},
+            {"id": 15, "CompanyName": "Cj logistics", "koName": "CJ대한통운", "Industry": "transportation", "Revenue": 122847, "MarketCap": 21626, "ESG_Overall": 63.33, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 40.0, "CarbonEmissions": 239997, "WaterUsage": 978501, "EnergyConsumption": 4273, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=cjlogistics.com&sz=128", "AccidentRate": "0.3", "MajorAccident": "0", "DisabilityRate": "0.99", "Donation": "39", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "10"},
+            {"id": 16, "CompanyName": "Hanjin", "koName": "한진", "Industry": "transportation", "Revenue": 30570, "MarketCap": 3060, "ESG_Overall": 66.66, "ESG_Environmental": 70.0, "ESG_Social": 70.0, "ESG_Governance": 60.0, "CarbonEmissions": 98362, "WaterUsage": 154182, "EnergyConsumption": 1596, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=hanjin.com&sz=128", "AccidentRate": "0.79", "MajorAccident": "1", "DisabilityRate": "1.1", "Donation": "8", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "5"},
+            {"id": 17, "CompanyName": "Hyundai glovis", "koName": "현대글로비스", "Industry": "transportation", "Revenue": 295664, "MarketCap": 135450, "ESG_Overall": 73.33, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 3281482, "WaterUsage": 96869, "EnergyConsumption": 1205239, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=glovis.net&sz=128", "AccidentRate": "0.0", "MajorAccident": "0", "DisabilityRate": "0.99", "Donation": "59", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "11"},
+            {"id": 18, "CompanyName": "Hmm", "koName": "HMM", "Industry": "transportation", "Revenue": 108914, "MarketCap": 193000, "ESG_Overall": 73.33, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 6378200, "WaterUsage": 14812, "EnergyConsumption": 15, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=hmm21.com&sz=128", "AccidentRate": "0.22", "MajorAccident": "12", "DisabilityRate": "0.54", "Donation": "11", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "7"},
+            {"id": 19, "CompanyName": "Korean air lines", "koName": "대한항공", "Industry": "transportation", "Revenue": 165019, "MarketCap": 83242, "ESG_Overall": 66.66, "ESG_Environmental": 70.0, "ESG_Social": 70.0, "ESG_Governance": 60.0, "CarbonEmissions": 12590886, "WaterUsage": 621440, "EnergyConsumption": 182122, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=koreanair.com&sz=128", "AccidentRate": "1.52", "MajorAccident": "0", "DisabilityRate": "1.61", "Donation": "12.3", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "6"},
+            {"id": 20, "CompanyName": "Jin Air", "koName": "진에어", "Industry": "transportation", "Revenue": 13811, "MarketCap": 3633, "ESG_Overall": 73.33, "ESG_Environmental": 80.0, "ESG_Social": 70.0, "ESG_Governance": 70.0, "CarbonEmissions": 1139698, "WaterUsage": 1885, "EnergyConsumption": 3369, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=jinair.com&sz=128", "AccidentRate": "1.62", "MajorAccident": "0", "DisabilityRate": "1", "Donation": "17.6", "LaborCouncil": "X", "Whistleblowing": "X", "ReportYears": "0"},
+            {"id": 21, "CompanyName": "Lotte Chilsung Beverage", "koName": "롯데칠성음료", "Industry": "consumer goods", "Revenue": 39711, "MarketCap": 12916, "ESG_Overall": 70.0, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 60.0, "CarbonEmissions": 145314, "WaterUsage": 1823050, "EnergyConsumption": 2800, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=lottechilsung.co.kr&sz=128", "AccidentRate": "0.5", "MajorAccident": "0", "DisabilityRate": "3.4", "Donation": "58.65", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "7"},
+            {"id": 22, "CompanyName": "CJ Cheiljedang", "koName": "CJ제일제당", "Industry": "consumer goods", "Revenue": 273426, "MarketCap": 31312, "ESG_Overall": 70.0, "ESG_Environmental": 70.0, "ESG_Social": 70.0, "ESG_Governance": 70.0, "CarbonEmissions": 2590000, "WaterUsage": 10192000, "EnergyConsumption": 44359, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=cj.co.kr&sz=128", "AccidentRate": "0.22", "MajorAccident": "0", "DisabilityRate": "0.77", "Donation": "202", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "13"},
+            {"id": 23, "CompanyName": "OTOKI", "koName": "오뚜기", "Industry": "consumer goods", "Revenue": 36745, "MarketCap": 13108, "ESG_Overall": 70.0, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 60.0, "CarbonEmissions": 87975, "WaterUsage": 648656, "EnergyConsumption": 1846, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=ottogi.co.kr&sz=128", "AccidentRate": "0.15", "MajorAccident": "0", "DisabilityRate": "1.6", "Donation": "73.88", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "8"},
+            {"id": 24, "CompanyName": "LG Household & Health Care", "koName": "LG생활건강", "Industry": "consumer goods", "Revenue": 63555, "MarketCap": 40092, "ESG_Overall": 70.0, "ESG_Environmental": 60.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 120729, "WaterUsage": 3775078, "EnergyConsumption": 2450, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=lghnh.com&sz=128", "AccidentRate": "0.23", "MajorAccident": "0", "DisabilityRate": "1.16", "Donation": "520.43", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "20"},
+            {"id": 25, "CompanyName": "Amorepacific Holdings", "koName": "아모레퍼시픽", "Industry": "consumer goods", "Revenue": 46232, "MarketCap": 18962, "ESG_Overall": 70.0, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 49429, "WaterUsage": 29523, "EnergyConsumption": 567, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=apgroup.com&sz=128", "AccidentRate": "0.0", "MajorAccident": "0", "DisabilityRate": "3.22", "Donation": "91.83", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "10"},
+            {"id": 26, "CompanyName": "KT&G", "koName": "KT&G", "Industry": "consumer goods", "Revenue": 65797, "MarketCap": 180111, "ESG_Overall": 70.0, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 107785, "WaterUsage": 477991, "EnergyConsumption": 2453, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=ktng.com&sz=128", "AccidentRate": "0.174", "MajorAccident": "0", "DisabilityRate": "2.4", "Donation": "46.93", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "14"},
+            {"id": 27, "CompanyName": "SK Innovation", "koName": "SK이노베이션", "Industry": "energy", "Revenue": 748245, "MarketCap": 134680, "ESG_Overall": 70.0, "ESG_Environmental": 60.0, "ESG_Social": 70.0, "ESG_Governance": 70.0, "CarbonEmissions": 8412000, "WaterUsage": 69180000, "EnergyConsumption": 193203, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=skinnovation.com&sz=128", "AccidentRate": "0.11", "MajorAccident": "25", "DisabilityRate": "지표없음", "Donation": "153.04", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "21"},
+            {"id": 28, "CompanyName": "KEPCO", "koName": "한국전력", "Industry": "energy", "Revenue": 974345, "MarketCap": 302045, "ESG_Overall": 40.0, "ESG_Environmental": 40.0, "ESG_Social": 30.0, "ESG_Governance": 60.0, "CarbonEmissions": 151462, "WaterUsage": 603620, "EnergyConsumption": 5948, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=kepco.co.kr&sz=128", "AccidentRate": "0.0", "MajorAccident": "0", "DisabilityRate": "4.0", "Donation": "295", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "21"},
+            {"id": 29, "CompanyName": "KOGAS", "koName": "한국가스공사", "Industry": "energy", "Revenue": 357273, "MarketCap": 42360, "ESG_Overall": 70.0, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 60.0, "CarbonEmissions": 1114321, "WaterUsage": 634923, "EnergyConsumption": 22814, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=kogas.or.kr&sz=128", "AccidentRate": "0.35", "MajorAccident": "0", "DisabilityRate": "지표없음", "Donation": "313.9", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "19"},
+            {"id": 30, "CompanyName": "HD Hyundai Electric", "koName": "HD현대일렉트릭", "Industry": "energy", "Revenue": 40795, "MarketCap": 287296, "ESG_Overall": 80.0, "ESG_Environmental": 80.0, "ESG_Social": 80.0, "ESG_Governance": 70.0, "CarbonEmissions": 32415, "WaterUsage": 267314, "EnergyConsumption": 1154, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=hd-hyundaielectric.com&sz=128", "AccidentRate": "0.046", "MajorAccident": "0", "DisabilityRate": "1.04", "Donation": "138.59", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "9"},
+            {"id": 31, "CompanyName": "SK Eternix", "koName": "SK이터닉스", "Industry": "energy", "Revenue": 3856, "MarketCap": 17715, "ESG_Overall": 70.0, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 60.0, "CarbonEmissions": 356, "WaterUsage": 1245, "EnergyConsumption": 6, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=sketernix.com&sz=128", "AccidentRate": "0.952", "MajorAccident": "0", "DisabilityRate": "1.79", "Donation": "0.0", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "2"},
+            {"id": 32, "CompanyName": "S Oil", "koName": "에쓰오일", "Industry": "energy", "Revenue": 342470, "MarketCap": 124854, "ESG_Overall": 80.0, "ESG_Environmental": 70.0, "ESG_Social": 80.0, "ESG_Governance": 80.0, "CarbonEmissions": 9420000, "WaterUsage": 20450000, "EnergyConsumption": 123800, "Prediction": "정상", "LogoURL": "https://www.google.com/s2/favicons?domain=s-oil.com&sz=128", "AccidentRate": "0.01", "MajorAccident": "0", "DisabilityRate": "2.3", "Donation": "86.36", "LaborCouncil": "O", "Whistleblowing": "O", "ReportYears": "19"}
+        ];
+
+        const noticeListMock = [
+            { id: 1, isPinned: true, date: "2026-07-15", subject: "데이터셋 마이그레이션 안내", body: "2025년 결산 환경 공시 연산 로직 고도화에 따라 전 기능 파생 데이터 연산 필터 배율 조정을 마쳤습니다. 이상 패턴 발굴 시 제보 게시판으로 접수 바랍니다." },
+            { id: 2, isPinned: false, date: "2026-07-01", subject: "요약형 커스텀 체크박스 시스템 오픈", body: "조회 데이터 컬럼을 선택 제어할 수 있는 요약형 뷰 기능이 활성화되었습니다. 필요한 파라미터만 체크하여 효율적으로 확인하세요." },
+            { id: 3, isPinned: false, date: "2026-06-12", subject: "정량 효율성 배율 산정 산식 학술 배포", body: "단순 총 배출량에서 기인하는 오류를 개선하고자 분과 연산식(매출 1억당 비율산정)을 도입하여 검증의 신뢰성을 더욱 견고하게 보정했습니다." }
+        ];
+
+        let reportMockDirectory = [
+            { id: 1, name: "네오케미칼", industry: "화학 제조", reason: "친환경 리사이클 마케팅 문구 대비 유출 폐기 오염수 계측량 폭증 혐의", reporter: "익명", proof: "수집내역.pdf", link: "http://evidence-chem.co.kr", status: "unconfirmed" },
+            { id: 2, name: "오션글로벌", industry: "해운 물류", reason: "친환경 선박 선언 대비 미세오염 탄소 배출 가중 혐의", reporter: "그린유저", proof: "참고자료.docx", link: "", status: "wait" }
+        ];
+
+        let searchActiveUIPattern = 'grid';
+        let memoizedDatasetCache = [];
+        let currentTrafficLightFilter = 'all';
+
+        function openStatsModalById(id) {
+            const target = mainGlobalDatabase.find(c => c.id === id);
+            if(target) openStatsModal(target);
+        }
+
+        // [NEW] 상세 카드용 신호등 아이콘 생성 헬퍼 함수
+        function generateTrafficIconHTML(prediction) {
+            let activeClass = '';
+            if (prediction === '정상') activeClass = 'g-active';
+            else if (prediction === '주의') activeClass = 'y-active';
+            else if (prediction === '위험') activeClass = 'r-active';
+
+            return `
+                <div class="traffic-icon ${activeClass}">
+                    <div class="light-dot g-on"></div>
+                    <div class="light-dot y-on"></div>
+                    <div class="light-dot r-on"></div>
+                </div>
+            `;
+        }
+
+        // [NEW] 리스트 및 테이블 뷰 전용 간소화된 미니 뱃지 신호등 헬퍼 함수
+        function generateCompactSignalBadge(prediction) {
+            let cssClass = 'green';
+            let label = '🟢 정상';
+            if (prediction === '주의') {
+                cssClass = 'yellow';
+                label = '🟡 주의';
+            } else if (prediction === '위험') {
+                cssClass = 'red';
+                label = '🔴 위험';
+            }
+            return `<span class="badge-signal ${cssClass}">${label}</span>`;
+        }
+
+        function switchModalTab(tabName) {
+            const tabs = ['all', 'env', 'soc', 'gov', 'ai'];
+            tabs.forEach(t => {
+                document.getElementById('tab-modal-' + t).classList.remove('active');
+                document.getElementById('content-modal-' + t).classList.remove('active');
+            });
+            document.getElementById('tab-modal-' + tabName).classList.add('active');
+            document.getElementById('content-modal-' + tabName).classList.add('active');
+        }
+
+        function changeGlobalTab(targetTab, parentTab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.dropdown-item').forEach(item => item.classList.remove('active'));
+
+            document.getElementById(`view-tab-${targetTab}`).classList.add('active');
+
+            if (parentTab === 'service') {
+                document.getElementById('btn-tab-service').classList.add('active');
+                if (targetTab === 'search') document.getElementById('btn-sub-search').classList.add('active');
+                else if (targetTab === 'ranking') document.getElementById('btn-sub-ranking').classList.add('active');
+                else if (targetTab === 'report') document.getElementById('btn-sub-report').classList.add('active');
+            } else if (parentTab === 'search') {
+                document.getElementById('btn-tab-service').classList.add('active');
+                document.getElementById('btn-sub-search').classList.add('active');
+            } else {
+                document.getElementById(`btn-tab-${parentTab}`).classList.add('active');
+            }
+
+            document.getElementById('serviceDropdown').classList.remove('show');
+
+            if(targetTab === 'search') runSearchPipeline();
+            else if(targetTab === 'ranking') renderHallOfFameRanking();
+            else if(targetTab === 'report') renderConsumerReportSection();
+            else if(targetTab === 'notice') renderNoticeBoardSection();
+        }
+
+        function toggleServiceDropdown(event) {
+            event.stopPropagation();
+            const dropdown = document.getElementById('serviceDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        window.addEventListener('click', () => {
+            document.getElementById('serviceDropdown').classList.remove('show');
+        });
+
+        function toggleUIPatternMode(pattern) {
+            searchActiveUIPattern = pattern;
+            document.getElementById('btn-pattern-grid').classList.remove('active');
+            document.getElementById('btn-pattern-list').classList.remove('active');
+            document.getElementById('btn-pattern-summary').classList.remove('active');
+            document.getElementById(`btn-pattern-${pattern}`).classList.add('active');
+
+            const checkPanel = document.getElementById('summaryConfigPanel');
+            if(pattern === 'summary') checkPanel.classList.add('active');
+            else checkPanel.classList.remove('active');
+
+            runSearchPipeline();
+        }
+
+        function setTrafficLightFilter(status) {
+            const cardGreen = document.getElementById('traffic-card-green');
+            const cardYellow = document.getElementById('traffic-card-yellow');
+            const cardRed = document.getElementById('traffic-card-red');
+
+            if (currentTrafficLightFilter === status) {
+                currentTrafficLightFilter = 'all';
+                cardGreen.classList.remove('active');
+                cardYellow.classList.remove('active');
+                cardRed.classList.remove('active');
+            } else {
+                currentTrafficLightFilter = status;
+                cardGreen.classList.toggle('active', status === '정상');
+                cardYellow.classList.toggle('active', status === '주의');
+                cardRed.classList.toggle('active', status === '위험');
+            }
+            runSearchPipeline();
+        }
+
+        function updateTrafficLightCounters() {
+            const keyword = document.getElementById('engineSearchInput').value.toLowerCase().trim();
+            const indFilter = document.getElementById('indFilterOpt').value;
+
+            let greenCount = 0;
+            let yellowCount = 0;
+            let redCount = 0;
+
+            mainGlobalDatabase.forEach(item => {
+                const matchK = (keyword === '') || 
+                               item.CompanyName.toLowerCase().includes(keyword) || 
+                               item.koName.toLowerCase().includes(keyword); 
+                const matchI = (indFilter === 'all') || (item.Industry === indFilter);
+
+                if (matchK && matchI) {
+                    if (item.Prediction === '정상') greenCount++;
+                    if (item.Prediction === '주의') yellowCount++;
+                    if (item.Prediction === '위험') redCount++;
+                }
+            });
+
+            document.getElementById('count-green').innerText = greenCount;
+            document.getElementById('count-yellow').innerText = yellowCount;
+            document.getElementById('count-red').innerText = redCount;
+        }
+
+        function renderHallOfFameRanking() {
+            const container = document.getElementById('rankPodiumContainer');
+            container.innerHTML = '';
+
+            let topTen = [...mainGlobalDatabase]
+                .sort((a,b) => b.ESG_Overall - a.ESG_Overall)
+                .slice(0, 10);
+
+            topTen.forEach((item, index) => {
+                const rankNum = index + 1;
+                let medalClass = 'medal-default';
+                let medalLabel = rankNum;
+
+                if(rankNum === 1) { medalClass = 'medal-1'; medalLabel = '금'; }
+                else if(rankNum === 2) { medalClass = 'medal-2'; medalLabel = '은'; }
+                else if(rankNum === 3) { medalClass = 'medal-3'; medalLabel = '동'; }
+
+                const carbEff = item.Revenue ? (item.CarbonEmissions / item.Revenue).toFixed(2) : 0;
+                const fallbackLogo = `https://ui-avatars.com/api/?name=${encodeURIComponent(item.koName)}&background=E6F4EA&color=10B981&rounded=true&bold=true`;
+
+                const row = document.createElement('div');
+                row.className = 'rank-row-card';
+                row.onclick = () => openStatsModal(item);
+                row.innerHTML = `
+                    <div class="medal-zone">
+                        <div class="medal-badge ${medalClass}">${medalLabel}</div>
+                        <span class="rank-num-text">TOP ${rankNum}</span>
+                    </div>
+                    <div style="flex: 1; padding-left: 20px;">
+                        <div class="title-container">
+                            <img src="${item.LogoURL}" class="company-logo-img" alt="${item.koName} 로고" onerror="this.src='${fallbackLogo}'">
+                            <div>
+                                <div class="title-name">${item.koName}</div>
+                                <div class="title-ind" style="margin-top:2px;">${item.CompanyName} | ${item.Industry.toUpperCase()}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 24px;">
+                        <div style="text-align: right; min-width: 120px;">
+                            <div style="font-size: 15px; font-weight: 800; color: #10B981;">${item.ESG_Overall.toFixed(1)} / 100</div>
+                            <div style="font-size: 12px; color: #64748B;">탄소배출: ${carbEff} t</div>
+                        </div>
+                        ${generateCompactSignalBadge(item.Prediction)}
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function runSearchPipeline() {
+            updateTrafficLightCounters();
+
+            const targetPort = document.getElementById('searchViewRenderPort');
+            const keyword = document.getElementById('engineSearchInput').value.toLowerCase().trim();
+            const indFilter = document.getElementById('indFilterOpt').value;
+            const sortFilter = document.getElementById('sortFilterOpt').value;
+
+            let dataset = mainGlobalDatabase.filter(item => {
+                const matchK = (keyword === '') || 
+                               item.CompanyName.toLowerCase().includes(keyword) || 
+                               item.koName.toLowerCase().includes(keyword); 
+                const matchI = (indFilter === 'all') || (item.Industry === indFilter);
+                const matchS = (currentTrafficLightFilter === 'all') || (item.Prediction === currentTrafficLightFilter);
+                return matchK && matchI && matchS;
+            });
+
+            if(sortFilter === 'abc') {
+                dataset.sort((a,b) => a.koName.localeCompare(b.koName, 'ko'));
+            } else if(sortFilter === 'esgHigh') {
+                dataset.sort((a,b) => b.ESG_Overall - a.ESG_Overall);
+            } else if(sortFilter === 'revHigh') {
+                dataset.sort((a,b) => b.Revenue - a.Revenue);
+            } else if(sortFilter === 'capHigh') {
+                dataset.sort((a,b) => b.MarketCap - a.MarketCap);
+            } else if(sortFilter === 'carbLow') {
+                dataset.sort((a,b) => a.CarbonEmissions - b.CarbonEmissions);
+            } else if(sortFilter === 'waterLow') {
+                dataset.sort((a,b) => a.WaterUsage - b.WaterUsage);
+            } else if(sortFilter === 'energyLow') {
+                dataset.sort((a,b) => a.EnergyConsumption - b.EnergyConsumption);
+            }
+
+            memoizedDatasetCache = dataset;
+            targetPort.innerHTML = '';
+
+            if(dataset.length === 0) {
+                targetPort.className = '';
+                targetPort.innerHTML = `<p style="text-align:center; padding: 50px 0; color:#94A3B8; width:100%; grid-column: 1 / -1;">조건과 일치하는 검색 결과가 없습니다.</p>`;
+                return;
+            }
+
+            if(searchActiveUIPattern === 'summary') {
+                targetPort.className = '';
+                const tableWrap = document.createElement('div');
+                tableWrap.className = 'summary-table-wrap';
+                
+                let tableHTML = `
+                    <table class="summary-table">
+                        <thead id="summaryTableHeadPort"></thead>
+                        <tbody id="summaryTableBodyPort"></tbody>
+                    </table>
+                `;
+                tableWrap.innerHTML = tableHTML;
+                targetPort.appendChild(tableWrap);
+
+                buildSummaryTableHeader();
+                buildSummaryTableRows(dataset);
+                return;
+            }
+
+            targetPort.className = (searchActiveUIPattern === 'grid') ? 'view-icon-grid' : 'view-list-container';
+
+            dataset.forEach(item => {
+                const carbonEff = item.Revenue ? (item.CarbonEmissions / item.Revenue).toFixed(2) : 0;
+                const waterEff = item.Revenue ? (item.WaterUsage / item.Revenue).toFixed(2) : 0;
+                const energyEff = item.Revenue ? (item.EnergyConsumption / item.Revenue).toFixed(2) : 0;
+
+                const similarCompanies = mainGlobalDatabase
+                    .filter(c => c.Industry === item.Industry && c.id !== item.id)
+                    .sort((a, b) => Math.abs(a.ESG_Overall - item.ESG_Overall) - Math.abs(b.ESG_Overall - item.ESG_Overall))
+                    .slice(0, 3);
+                
+                let relBoxHtml = similarCompanies.map(c => `<span class="rel-item clickable" onclick="event.stopPropagation(); openStatsModalById(${c.id})" title="클릭 시 기업 상세 보기">${c.koName} (${c.ESG_Overall.toFixed(1)}점)</span>`).join('');
+                if (!relBoxHtml) relBoxHtml = '<span class="rel-item">동종 업계 데이터 없음</span>';
+
+                const fallbackLogo = `https://ui-avatars.com/api/?name=${encodeURIComponent(item.koName)}&background=E6F4EA&color=10B981&rounded=true&bold=true`;
+
+                const card = document.createElement('div');
+                card.className = 'card-frame';
+                card.onclick = () => openStatsModal(item);
+
+                // 리스트 뷰일 때는 미니 뱃지, 카드 뷰일 때는 3구 신호등 적용
+                const signalDisplay = (searchActiveUIPattern === 'list') 
+                    ? generateCompactSignalBadge(item.Prediction)
+                    : generateTrafficIconHTML(item.Prediction);
+
+                card.innerHTML = `
+                    <div class="card-top">
+                        <div style="width: 100%;">
+                            <div class="comp-id">ID ${String(item.id).padStart(2, '0')}</div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                <div class="title-container">
+                                    <img src="${item.LogoURL}" class="company-logo-img" alt="${item.koName} 로고" onerror="this.src='${fallbackLogo}'">
+                                    <div>
+                                        <div class="title-name">${item.koName}</div>
+                                        <div class="title-ind">${item.Industry.toUpperCase()}</div>
+                                    </div>
+                                </div>
+                                ${signalDisplay}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-mid-spec">
+                        <div class="spec-row">
+                            <span class="spec-label">ESG 종합 점수</span>
+                            <span class="spec-value">${item.ESG_Overall.toFixed(1)} / 100</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">매출 1억 당 탄소배출량</span>
+                            <span class="spec-value">${carbonEff} t</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">1억 당 취수량</span>
+                            <span class="spec-value">${waterEff} 톤</span>
+                        </div>
+                        <div class="spec-row">
+                            <span class="spec-label">1억 당 에너지사용량</span>
+                            <span class="spec-value">${energyEff} TOA</span>
+                        </div>
+                    </div>
+                    <div class="card-bottom-rel">
+                        <div class="rel-header">동종 업계 유사 기업 <span style="font-size:10px; color:#CBD5E1; font-weight:normal;">(ESG 점수 근접순)</span></div>
+                        <div class="rel-box">${relBoxHtml}</div>
+                    </div>
+                `;
+                targetPort.appendChild(card);
+            });
+        }
+
+        function refreshSummaryTablePipeline() {
+            buildSummaryTableHeader();
+            buildSummaryTableRows(memoizedDatasetCache);
+        }
+
+        function buildSummaryTableHeader() {
+            const headPort = document.getElementById('summaryTableHeadPort');
+            if(!headPort) return;
+
+            let trHTML = `<tr><th>기업명 (국문)</th><th>기업 영문명</th>`;
+            if(document.getElementById('chk-ind').checked) trHTML += `<th>산업군</th>`;
+            if(document.getElementById('chk-rev').checked) trHTML += `<th>매출액(억)</th>`;
+            if(document.getElementById('chk-cap').checked) trHTML += `<th>시가총액(억)</th>`;
+            if(document.getElementById('chk-carb').checked) trHTML += `<th>탄소배출량</th>`;
+            if(document.getElementById('chk-water').checked) trHTML += `<th>취수량</th>`;
+            if(document.getElementById('chk-energy').checked) trHTML += `<th>에너지사용량</th>`;
+            if(document.getElementById('chk-esg').checked) trHTML += `<th>ESG 점수</th>`;
+            if(document.getElementById('chk-e').checked) trHTML += `<th>E 지표</th>`;
+            if(document.getElementById('chk-s').checked) trHTML += `<th>S 지표</th>`;
+            if(document.getElementById('chk-g').checked) trHTML += `<th>G 지표</th>`;
+            trHTML += `<th style="text-align:center; width:90px;">예측 상태</th></tr>`;
+            
+            headPort.innerHTML = trHTML;
+        }
+
+        function buildSummaryTableRows(dataset) {
+            const bodyPort = document.getElementById('summaryTableBodyPort');
+            if(!bodyPort) return;
+            bodyPort.innerHTML = '';
+
+            dataset.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.onclick = () => openStatsModal(item);
+
+                const fallbackLogo = `https://ui-avatars.com/api/?name=${encodeURIComponent(item.koName)}&background=E6F4EA&color=10B981&rounded=true&bold=true`;
+
+                let tdHTML = `<td style="font-weight:700; color:#0F172A; display:flex; align-items:center; gap:8px;">
+                    <img src="${item.LogoURL}" class="company-logo-img" style="width:24px; height:24px; padding: 2px;" alt="로고" onerror="this.src='${fallbackLogo}'">
+                    ${item.koName}</td><td>${item.CompanyName}</td>`;
+                
+                if(document.getElementById('chk-ind').checked) tdHTML += `<td>${item.Industry}</td>`;
+                if(document.getElementById('chk-rev').checked) tdHTML += `<td>${item.Revenue.toLocaleString()}</td>`;
+                if(document.getElementById('chk-cap').checked) tdHTML += `<td>${item.MarketCap.toLocaleString()}</td>`;
+                if(document.getElementById('chk-carb').checked) tdHTML += `<td>${item.CarbonEmissions.toLocaleString()}</td>`;
+                if(document.getElementById('chk-water').checked) tdHTML += `<td>${item.WaterUsage.toLocaleString()}</td>`;
+                if(document.getElementById('chk-energy').checked) tdHTML += `<td>${item.EnergyConsumption.toLocaleString()}</td>`;
+                if(document.getElementById('chk-esg').checked) tdHTML += `<td style="font-weight:700; color:#10B981;">${item.ESG_Overall.toFixed(1)}</td>`;
+                if(document.getElementById('chk-e').checked) tdHTML += `<td>${item.ESG_Environmental.toFixed(1)}</td>`;
+                if(document.getElementById('chk-s').checked) tdHTML += `<td>${item.ESG_Social.toFixed(1)}</td>`;
+                if(document.getElementById('chk-g').checked) tdHTML += `<td>${item.ESG_Governance.toFixed(1)}</td>`;
+                
+                // 테이블 뷰에서는 미니 뱃지 적용
+                tdHTML += `<td style="text-align:center; vertical-align:middle;">${generateCompactSignalBadge(item.Prediction)}</td>`;
+
+                tr.innerHTML = tdHTML;
+                bodyPort.appendChild(tr);
+            });
+        }
+
+        function openStatsModal(item) {
+            let krInd = "기타";
+            if(item.Industry === "retail") krInd = "유통";
+            else if(item.Industry === "technology") krInd = "기술/IT";
+            else if(item.Industry === "transportation") krInd = "물류/운송";
+            else if(item.Industry === "consumer goods") krInd = "소비재";
+            else if(item.Industry === "energy") krInd = "에너지";
+
+            const logoImg = document.getElementById('lbl-modal-logo');
+            logoImg.src = item.LogoURL;
+            logoImg.onerror = function() {
+                this.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(item.koName)}&background=E6F4EA&color=10B981&rounded=true&bold=true`;
+            };
+
+            document.getElementById('lbl-modal-name').innerText = item.koName;
+            document.getElementById('lbl-modal-ind').innerText = `${krInd} · 데이터 기준 2025년`;
+            
+            document.getElementById('lbl-modal-status-box').innerHTML = generateTrafficIconHTML(item.Prediction);
+
+            document.getElementById('lbl-score-overall').innerText = item.ESG_Overall.toFixed(1);
+            document.getElementById('bar-score-overall').style.width = `${item.ESG_Overall}%`;
+
+            document.getElementById('lbl-score-e').innerText = item.ESG_Environmental.toFixed(1);
+            document.getElementById('bar-score-e').style.width = `${item.ESG_Environmental}%`;
+
+            document.getElementById('lbl-score-s').innerText = item.ESG_Social.toFixed(1);
+            document.getElementById('bar-score-s').style.width = `${item.ESG_Social}%`;
+
+            document.getElementById('lbl-score-g').innerText = item.ESG_Governance.toFixed(1);
+            document.getElementById('bar-score-g').style.width = `${item.ESG_Governance}%`;
+
+            const carbonIntensity = item.Revenue ? (item.CarbonEmissions / item.Revenue).toFixed(2) : 0;
+            const energyIntensity = item.Revenue ? (item.EnergyConsumption / item.Revenue).toFixed(2) : 0;
+
+            document.getElementById('cell-val-carbon').innerText = `${item.CarbonEmissions.toLocaleString()} tCO₂e`;
+            document.getElementById('cell-val-water').innerText = item.WaterUsage.toLocaleString();
+            document.getElementById('cell-val-energy').innerText = item.EnergyConsumption.toLocaleString();
+
+            document.getElementById('cell-val-social-score').innerText = `${item.ESG_Social}/100`;
+            document.getElementById('cell-val-social-acc').innerText = item.AccidentRate + (item.AccidentRate !== '지표없음' ? ' %' : '');
+            document.getElementById('cell-val-social-don').innerText = item.Donation + (item.Donation !== '지표없음' ? ' 억원' : '');
+
+            document.getElementById('cell-val-gov-score').innerText = `${item.ESG_Governance}/100`;
+            document.getElementById('cell-val-gov-labor').innerText = item.LaborCouncil;
+            document.getElementById('cell-val-gov-report').innerText = item.ReportYears + '년 연속';
+
+            document.getElementById('ai-bullet-status').innerText = `분석 결과: ${item.Prediction}으로 분류되었습니다.`;
+            document.getElementById('ai-bullet-score').innerText = `ESG 종합 점수는 ${item.ESG_Overall.toFixed(1)}점이며, 세부 지표를 함께 확인하세요.`;
+            document.getElementById('ai-bullet-efficiency').innerText = `환경 집약도(매출 대비): 탄소 ${carbonIntensity}, 에너지 ${energyIntensity}`;
+
+            document.getElementById('env-insight-text').innerText = `${item.koName}의 탄소배출량은 ${item.CarbonEmissions.toLocaleString()} tCO₂e입니다. 매출 대비 수치와 동종 업계 평균을 비교해 해석하세요.`;
+            document.getElementById('detail-env-carbon').innerText = `${item.CarbonEmissions.toLocaleString()} tCO₂e`;
+            document.getElementById('detail-env-water').innerText = item.WaterUsage.toLocaleString();
+            document.getElementById('detail-env-energy').innerText = item.EnergyConsumption.toLocaleString();
+
+            document.getElementById('soc-insight-text').innerText = `${item.koName}의 사회 부문 점수는 ${item.ESG_Social}점입니다.`;
+            document.getElementById('detail-soc-score').innerText = `${item.ESG_Social} / 100`;
+            document.getElementById('detail-soc-acc').innerText = item.AccidentRate + (item.AccidentRate !== '지표없음' ? ' %' : '');
+            document.getElementById('detail-soc-major').innerText = item.MajorAccident + ' 건';
+            document.getElementById('detail-soc-dis').innerText = item.DisabilityRate + (item.DisabilityRate !== '지표없음' ? ' %' : '');
+            document.getElementById('detail-soc-don').innerText = item.Donation + (item.Donation !== '지표없음' ? ' 억원' : '');
+
+            document.getElementById('gov-insight-text').innerText = `${item.koName}의 지배구조 점수는 ${item.ESG_Governance}점입니다.`;
+            document.getElementById('detail-gov-score').innerText = `${item.ESG_Governance} / 100`;
+            document.getElementById('detail-gov-labor').innerText = item.LaborCouncil;
+            document.getElementById('detail-gov-whistle').innerText = item.Whistleblowing;
+            document.getElementById('detail-gov-report').innerText = item.ReportYears + ' 년 연속';
+
+            document.getElementById('ai-insight-text').innerText = `AI 분석 결과: ${item.Prediction}으로 분류되었습니다.`;
+            document.getElementById('detail-ai-status').innerText = `분석 결과: ${item.Prediction}으로 분류되었습니다.`;
+            document.getElementById('detail-ai-score').innerText = `ESG 종합 점수는 ${item.ESG_Overall.toFixed(1)}점이며, 세부 지표를 함께 확인하세요.`;
+            document.getElementById('detail-ai-eff').innerText = `환경 집약도(매출 대비): 탄소 ${carbonIntensity}, 에너지 ${energyIntensity}`;
+
+            switchModalTab('all');
+            document.getElementById('dataCenterModal').classList.add('active');
+        }
+
+        function closeModalWindow() {
+            document.getElementById('dataCenterModal').classList.remove('active');
+        }
+
+        function handleIdentToggle(isAnonymous) {
+            const nickContainer = document.getElementById('nicknameInputContainer');
+            if(isAnonymous) nickContainer.style.display = 'none';
+            else nickContainer.style.display = 'block';
+        }
+
+        function renderConsumerReportSection() {
+            const tbody = document.getElementById('reportContainerPort');
+            tbody.innerHTML = '';
+            reportMockDirectory.forEach(item => {
+                let statusClass = 'unconfirmed';
+                let statusText = '미확인';
+
+                if(item.status === 'wait') { statusClass = 'wait'; statusText = '분석 진행 중'; }
+                else if(item.status === 'done') { statusClass = 'done'; statusText = '분석완료'; }
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.id}</td>
+                    <td style="font-weight:700;">🏢 ${item.name}</td>
+                    <td>${item.industry}</td>
+                    <td style="color:#475569;">${item.reason}</td>
+                    <td><span style="font-size:12px; font-weight:600; color:#64748B;">${item.reporter}</span></td>
+                    <td>
+                        <span style="font-size:11px; display:block; color:#475569;">파일: ${item.proof || '없음'}</span>
+                        ${item.link ? `<a href="${item.link}" target="_blank" style="font-size:11px; color:#10B981; text-decoration:underline;">증거링크 링크</a>` : ''}
+                    </td>
+                    <td>
+                        <span class="check-badge ${statusClass}">${statusText}</span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addNewReportRecord() {
+            const name = document.getElementById('in-comp').value.trim();
+            const ind = document.getElementById('in-ind').value.trim();
+            const reason = document.getElementById('in-reason').value.trim();
+            const link = document.getElementById('in-link').value.trim();
+            const file = document.getElementById('in-file').value.trim();
+            
+            const isAnon = document.querySelector('input[name="anonRadio"]:checked').value === '익명';
+            const nickname = document.getElementById('in-nickname').value.trim();
+
+            if(!name || !reason) {
+                alert('기업명과 의심 사유 항목은 공란으로 둘 수 없습니다.');
+                return;
+            }
+
+            let finalReporter = '익명';
+            if(!isAnon) {
+                finalReporter = nickname ? nickname : '무명 회원';
+            }
+
+            reportMockDirectory.push({
+                id: reportMockDirectory.length + 1,
+                name: name,
+                industry: ind || '기타 업종',
+                reason: reason,
+                reporter: finalReporter,
+                proof: file,
+                link: link,
+                status: "unconfirmed"
+            });
+
+            document.getElementById('in-comp').value = '';
+            document.getElementById('in-ind').value = '';
+            document.getElementById('in-reason').value = '';
+            document.getElementById('in-link').value = '';
+            document.getElementById('in-file').value = '';
+            document.getElementById('in-nickname').value = '';
+
+            renderConsumerReportSection();
+            alert('의심 보고 안건이 정상 누적 접수되었습니다.');
+        }
+
+        function renderNoticeBoardSection() {
+            const port = document.getElementById('noticeContainerPort');
+            port.innerHTML = '';
+
+            noticeListMock.forEach(item => {
+                const node = document.createElement('div');
+                node.className = 'notice-node';
+                node.innerHTML = `
+                    <div class="notice-top-line" onclick="toggleNoticeAccordion(${item.id})">
+                        <div class="notice-title-box">
+                            ${item.isPinned ? `<span class="pin-badge">고정</span>` : ''}
+                            <span class="notice-subject">${item.subject}</span>
+                        </div>
+                        <span class="notice-date-stamp">${item.date}</span>
+                    </div>
+                    <div id="notice-body-${item.id}" class="notice-full-body">
+                        ${item.body}
+                    </div>
+                `;
+                port.appendChild(node);
+            });
+        }
+
+        function toggleNoticeAccordion(id) {
+            const targetBody = document.getElementById(`notice-body-${id}`);
+            if(targetBody.classList.contains('open')) {
+                targetBody.classList.remove('open');
+            } else {
+                targetBody.classList.add('open');
+            }
+        }
+
+        document.getElementById('engineSearchInput').addEventListener('keyup', (e) => {
+            if(e.key === 'Enter') runSearchPipeline();
+        });
+
+        runSearchPipeline();
+    </script>
+</body>
+</html>
